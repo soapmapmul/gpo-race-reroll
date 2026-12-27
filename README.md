@@ -1,63 +1,62 @@
 # GPO Race Reroll
 
-Автореролл расы для Grand Piece Online (Roblox). Жмёт реролл, читает расу с экрана и останавливается, когда выпала нужная.
+Auto race reroll for Grand Piece Online (Roblox). It clicks reroll, reads your race off the screen and stops when you get the one you want.
 
-**[Скачать последнюю версию](https://github.com/soapmapmul/gpo-race-reroll/releases/latest)** (Windows 10/11)
+**[Download the latest version](https://github.com/soapmapmul/gpo-race-reroll/releases/latest)** (Windows 10/11)
 
-[English below](#english)
+[Русская версия](README.ru.md)
 
-> Каждая прокрутка тратит реролл, а первый же клик меняет текущую расу.
-> Это автокликер: за него могут забанить. Используешь на свой риск.
+> Every roll spends a race reroll, and the very first click replaces your current race.
+> This is an autoclicker, so your account can be banned for it. Use it at your own risk.
 
-## Настройка
+## Setup
 
-1. Распакуй архив в отдельную папку и запусти exe.
-2. В GPO открой Customization → реролл расы. Окно игры дальше не двигай.
-3. Нажми «Кнопка реролла» и кликни по кнопке реролла в игре. Клик настоящий, он может потратить реролл.
-4. Поставь оранжевую рамку на надпись «You are a ...». Строка «РАСА:» должна показать твою текущую расу.
-5. Отметь галочками расы, на которых надо остановиться. Нет в списке — впиши название по-английски и нажми «Добавить».
-6. Жми F5.
+The program's interface is in Russian, so the buttons are translated below.
 
-| Клавиша | Действие |
+1. Unzip the archive into its own folder and run the exe.
+2. In GPO, open Customization → race reroll. Don't move the game window after that.
+3. Press «Кнопка реролла» (reroll button), then click the reroll button in the game. This is a real click and may spend a reroll.
+4. Drag the orange frame over the "You are a ..." text. The «РАСА:» (race) line should show your current race.
+5. Tick the races you want to stop on. If one is missing, type its name and press «Добавить» (add).
+6. Press F5.
+
+| Key | Action |
 |---|---|
-| F5 | старт / стоп |
-| F4 | показать / спрятать рамку |
-| F8 | выход |
+| F5 | start / stop |
+| F4 | show / hide the frame |
+| F8 | quit |
 
-## Как ведёт себя
+| Button or label | Meaning |
+|---|---|
+| Кнопка реролла | set the reroll button |
+| + Подтверждение | add a second click after reroll (not needed, leave it alone) |
+| Пауза после клика (мс) | delay after the click, in ms |
+| Добавить | add a race |
+| Удалить выбранную | remove the selected race |
+| СТАРТ / СТОП | start / stop |
 
-- На расе с галочкой останавливается и подаёт сигнал.
-- Если расу не удалось прочитать, тоже останавливается и не крутит дальше.
-- В окне «Are you sure you want to reroll your ... race?» сам жмёт Reroll, но только если на этой расе нет галочки. **Cyborg и Dullahan без галочки он прокрутит.**
+## How it behaves
 
-## Если не работает
+- It stops and beeps when it lands on a ticked race.
+- It also stops if it can't read the race, instead of rolling it away.
+- It presses Reroll in the "Are you sure you want to reroll your ... race?" dialog by itself, but only if that race is not ticked. **It will roll away Cyborg and Dullahan unless you tick them.**
 
-- **Всегда «???»:** подвинь рамку, чтобы в ней была только надпись. Проверь, что в Windows добавлен английский язык (Параметры → Время и язык → Язык и регион).
-- **«Текст не сменился»:** увеличь паузу после клика.
-- **Windows предупреждает о неизвестном издателе:** у exe нет подписи. Можно прочитать код и собрать самому.
+## Troubleshooting
 
-## Что он делает с компьютером
+- **Always shows "???":** move the frame so that only the race text is inside it. Check that English is installed in Windows (Settings → Time & language → Language & region).
+- **«текст не сменился» (text did not change):** increase the delay after the click.
+- **Windows warns about an unknown publisher:** the exe is not signed. You can read the code and build it yourself.
 
-Читает экран и двигает мышь. Память игры не трогает, в сеть не выходит. Рядом с собой пишет `reroll.ini` (настройки) и `rolls.txt` (история).
+## What it does on your computer
 
-## Сборка из исходников
+It reads the screen and moves the mouse. It does not touch game memory or use the network. It writes two files next to itself: `reroll.ini` (settings) and `rolls.txt` (roll history).
 
-Нужен [AutoHotkey v2](https://www.autohotkey.com/). Можно запускать `reroll.ahk` напрямую или собрать exe через Ahk2Exe.
+## Building from source
 
-Тесты: `AutoHotkey64.exe /ErrorStdOut test_match.ahk`
+You need [AutoHotkey v2](https://www.autohotkey.com/). Run `reroll.ahk` directly, or build an exe with Ahk2Exe.
 
-## English
+Tests: `AutoHotkey64.exe /ErrorStdOut test_match.ahk`
 
-Auto race reroll for Grand Piece Online. It clicks reroll, reads the race off the screen with Windows OCR and stops on the one you want. The interface is in Russian.
+## License
 
-1. Unzip and run the exe. In GPO open Customization → race reroll and keep the window still.
-2. Press «Кнопка реролла» (reroll button), then click the reroll button in the game. This is a real click and may spend a reroll.
-3. Drag the orange frame over the "You are a ..." text.
-4. Tick the races to stop on. To add one, type its name and press «Добавить» (add).
-5. F5 starts and stops, F4 toggles the frame, F8 quits.
-
-It confirms the "Are you sure you want to reroll" dialog by itself for any race that is **not** ticked, Cyborg and Dullahan included. It does not read game memory or use the network. It is an autoclicker, so your account can be banned; use it at your own risk.
-
-## Лицензия
-
-MIT. Распознавание текста: [OCR](https://github.com/Descolada/OCR) от Descolada, тоже MIT. Проект не связан с Roblox и разработчиками Grand Piece Online.
+MIT. Text recognition uses [OCR](https://github.com/Descolada/OCR) by Descolada, also MIT. This project is not affiliated with Roblox or the developers of Grand Piece Online.
