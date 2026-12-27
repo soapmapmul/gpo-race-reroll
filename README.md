@@ -36,6 +36,10 @@ Auto race reroll for Grand Piece Online (Roblox). It clicks reroll, reads your r
 - **"text did not change":** increase the delay after the click.
 - **Windows warns about an unknown publisher:** the exe is not signed. You can read the code and build it yourself.
 
+## How it reads the race
+
+The game writes races in the Finger Paint font. The program compares the name on screen with pictures of all 8 races in that font, so it doesn't guess letter by letter. If nothing matches clearly, it falls back to Windows OCR, and if that fails too, it stops.
+
 ## What it does on your computer
 
 It reads the screen and moves the mouse. It does not touch game memory or use the network. It writes two files next to itself: `reroll.ini` (settings) and `rolls.txt` (roll history).
@@ -46,6 +50,8 @@ You need [AutoHotkey v2](https://www.autohotkey.com/). Run `reroll.ahk` directly
 
 Tests: `AutoHotkey64.exe /ErrorStdOut test_match.ahk`
 
+New race in the game? Add it to `RACES` in `tools/make_templates.py` and to `KNOWN_RACES` in `reroll.ahk`, then run the script with [FingerPaint-Regular.ttf](https://fonts.google.com/specimen/Finger+Paint).
+
 ## License
 
-MIT. Text recognition uses [OCR](https://github.com/Descolada/OCR) by Descolada, also MIT. This project is not affiliated with Roblox or the developers of Grand Piece Online.
+MIT. Text recognition uses [OCR](https://github.com/Descolada/OCR) by Descolada, also MIT. Race pictures are drawn with [Finger Paint](https://fonts.google.com/specimen/Finger+Paint) (SIL Open Font License). This project is not affiliated with Roblox or the developers of Grand Piece Online.

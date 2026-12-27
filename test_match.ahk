@@ -2,6 +2,7 @@
 #Requires AutoHotkey v2.0
 #Include Lib\OCR.ahk
 #Include Lib\match.ahk
+#Include Lib\read.ahk
 cases := [
     ["Skyp)ian", ["Skypian"], "Skypian"],
     ["YOU are a SKYP)AN", ["Skypian"], "Skypian"],   ; real OCR output from the game
@@ -40,5 +41,17 @@ for t in [["You ere a m)NK", 1], ["YOU are a CYBORG", 1], ["You are a HUMAN", 1]
 d := FindDialog(OCR.NormalizeCoordinates(OCR.FromFile("test_dialog.png", {lang: "en-US", scale: 2, grayscale: 1}), 2))  ; FromRect normalizes itself
 if !d || Match(d.race, ["Cyborg"]) != "Cyborg" || Abs(d.x - 626) > 15 || Abs(d.y - 130) > 10
     fails++, FileAppend("FAIL dialog: " (d ? d.race " " d.x "," d.y : "not found") "`n", "*")
+; test_human.png is a real screenshot, test_lunarian.png is drawn with the game's font.
+for race in ["Human", "Lunarian"] {
+    bmp := LoadPicture("test_" StrLower(race) ".png"), info := Buffer(32, 0)
+    DllCall("GetObject", "ptr", bmp, "int", 32, "ptr", info)
+    got := ReadByFont(bmp, NumGet(info, 4, "int"), NumGet(info, 8, "int"))
+    if got != race
+        fails++, FileAppend("FAIL font: " race " -> '" got "'`n", "*")
+}
+; Plain OCR must need at least 3 more mistakes than it forgives to turn LUNARIAN into another race.
+for race in TEMPLATES
+    if race != "Lunarian" && Dist(Norm("Lunarian"), Norm(race)) - (StrLen(race) >= 7 ? 2 : 1) < 3
+        fails++, FileAppend("FAIL: Lunarian is too close to " race "`n", "*")
 FileAppend(fails ? fails " failed`n" : "all " cases.Length " ok`n", "*")
 ExitApp fails

@@ -4,6 +4,7 @@
 #SingleInstance Force
 #Include Lib\OCR.ahk
 #Include Lib\match.ahk
+#Include Lib\read.ahk
 CoordMode "Mouse", "Screen"
 SendMode "Event"  ; Roblox often ignores the default SendInput clicks
 SetDefaultMouseSpeed 2
@@ -109,7 +110,11 @@ RunLoop() {
     Sleep 400
     while running {
         prev := ReadRace()
+        if hit := Match(prev, Targets())  ; last look before the click: a late result must not be rolled away
+            return Got(hit)
         for p in clicks {
+            if A_Index > 1 && ReadDialog()  ; "Are you sure" is ConfirmReroll's job, never a blind click
+                break
             MouseMove p[1], p[2] + 3
             MouseMove p[1], p[2]
             Click
@@ -130,19 +135,21 @@ RunLoop() {
                 SoundBeep 600, 250
             return
         }
-        if hit := Match(text, Targets()) {
-            running := false
-            btnRun.Text := "START (F5)"
-            Status("GOT: " hit "  (roll #" rolls ")", "55FF55")
-            Loop 3
-                SoundBeep 1200, 180
-            TrayTip "Got: " hit, "GPO Race Reroll"
-            return
-        }
+        if hit := Match(text, Targets())
+            return Got(hit)
         Status("Roll #" rolls (text = prev && text != "" ? "  (text did not change, raise the delay?)" : ""), "FFCC00")
     }
     btnRun.Text := "START (F5)"
     Status("Stopped at roll #" rolls, "888888")
+}
+
+Got(hit) {
+    global running := false
+    btnRun.Text := "START (F5)"
+    Status("GOT: " hit "  (roll #" rolls ")", "55FF55")
+    Loop 3
+        SoundBeep 1200, 180
+    TrayTip "Got: " hit, "GPO Race Reroll"
 }
 
 ; The game spins bare race names ("Human", "Skypian") before settling on "You are a X";
@@ -170,18 +177,21 @@ WaitResult() {
 ; Presses Reroll in the "Are you sure" dialog, but only for a known race that isn't ticked.
 ; Any other race there: leave the dialog open, WaitResult times out and the loop stops.
 ConfirmReroll() {
-    try {
-        WinGetClientPos(&x, &y, &w, &h, "ahk_exe RobloxPlayerBeta.exe")
-        d := FindDialog(OCR.FromRect(x + w // 4, y + h * 2 // 5, w // 2, h // 5, {lang: "en-US", scale: 2, grayscale: 1}))
-    } catch
-        return false
-    if !d || Match(d.race, Targets()) != "" || Match(d.race, KNOWN_RACES) = ""
+    if !(d := ReadDialog()) || Match(d.race, Targets()) != "" || Match(d.race, KNOWN_RACES) = ""
         return false
     MouseMove d.x, d.y + 3
     MouseMove d.x, d.y
     Click
     Sleep 500  ; let it close, so it isn't clicked twice
     return true
+}
+
+ReadDialog() {
+    try {
+        WinGetClientPos(&x, &y, &w, &h, "ahk_exe RobloxPlayerBeta.exe")
+        return FindDialog(OCR.FromRect(x + w // 4, y + h * 2 // 5, w // 2, h // 5, {lang: "en-US", scale: 2, grayscale: 1}))
+    }
+    return 0
 }
 
 AllRaces() {
@@ -201,10 +211,13 @@ ReadRace() {
         frame.GetClientPos(&x, &y, &w, &h)
         if h - HANDLE_H < 10
             return ""
-        for scale in [3, 2] {  ; a name misread at one size often reads fine at the other
+        if race := ReadByFont(OCR.CreateHBitmap(x, y + HANDLE_H, w, h - HANDLE_H), w, h - HANDLE_H)
+            return "You are a " race
+        ; no clear match with the font (a race without a template, a bright scene): plain OCR
+        for scale in [3, 2, 1.5, 4] {  ; a name misread at one size often reads fine at another
             r := OCR.FromRect(x, y + HANDLE_H, w, h - HANDLE_H, {lang: "en-US", scale: scale, grayscale: 1})
             text := Trim(StrReplace(r.Text, "`n", " "))
-            if Match(text, AllRaces()) != ""
+            if !IsFinal(text) || Match(text, AllRaces()) != ""
                 break
         }
         return text
