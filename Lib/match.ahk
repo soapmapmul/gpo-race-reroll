@@ -29,6 +29,7 @@ Norm(s) {
     s := StrLower(StrReplace(s, " "))
     for a in ["i", "1", "|", "!"]
         s := StrReplace(s, a, "l")
+    s := StrReplace(StrReplace(s, "pn", "m"), "m", "n")  ; the game font's M reads as "PN" or "N": "HUPNAM" = HUMAN
     return RegExReplace(StrReplace(s, "0", "o"), "[^a-z]", "?")
 }
 

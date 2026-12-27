@@ -23,6 +23,8 @@ cases := [
     ["You are a HUMAN", ["Lunarian"], ""],
     ["You are a DULLAHAN", ["Lunarian"], ""],
     ["You are a LUNARIAN", ["Human", "Skypian", "Fishman", "Mink", "Vampire", "Cyborg", "Dullahan"], ""],
+    ["You are a HUPNAM", ["Human"], "Human"],         ; real OCR output from the game
+    ["You are a HUPNAM", ["Lunarian", "Skypian", "Fishman", "Mink", "Vampire", "Cyborg", "Dullahan"], ""],
     ["", ["Skypian"], ""],
 ]
 fails := 0

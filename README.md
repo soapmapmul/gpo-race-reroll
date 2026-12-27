@@ -11,13 +11,11 @@ Auto race reroll for Grand Piece Online (Roblox). It clicks reroll, reads your r
 
 ## Setup
 
-The program's interface is in Russian, so the buttons are translated below.
-
 1. Unzip the archive into its own folder and run the exe.
 2. In GPO, open Customization → race reroll. Don't move the game window after that.
-3. Press «Кнопка реролла» (reroll button), then click the reroll button in the game. This is a real click and may spend a reroll.
-4. Drag the orange frame over the "You are a ..." text. The «РАСА:» (race) line should show your current race.
-5. Tick the races you want to stop on. If one is missing, type its name and press «Добавить» (add).
+3. Press **Reroll button**, then click the reroll button in the game. This is a real click and may spend a reroll.
+4. Drag the orange frame over the "You are a ..." text. The **RACE:** line should show your current race.
+5. Tick the races you want to stop on. If one is missing, type its name and press **Add**. Leave **+ Extra click** alone, it isn't needed.
 6. Press F5.
 
 | Key | Action |
@@ -25,15 +23,6 @@ The program's interface is in Russian, so the buttons are translated below.
 | F5 | start / stop |
 | F4 | show / hide the frame |
 | F8 | quit |
-
-| Button or label | Meaning |
-|---|---|
-| Кнопка реролла | set the reroll button |
-| + Подтверждение | add a second click after reroll (not needed, leave it alone) |
-| Пауза после клика (мс) | delay after the click, in ms |
-| Добавить | add a race |
-| Удалить выбранную | remove the selected race |
-| СТАРТ / СТОП | start / stop |
 
 ## How it behaves
 
@@ -44,7 +33,7 @@ The program's interface is in Russian, so the buttons are translated below.
 ## Troubleshooting
 
 - **Always shows "???":** move the frame so that only the race text is inside it. Check that English is installed in Windows (Settings → Time & language → Language & region).
-- **«текст не сменился» (text did not change):** increase the delay after the click.
+- **"text did not change":** increase the delay after the click.
 - **Windows warns about an unknown publisher:** the exe is not signed. You can read the code and build it yourself.
 
 ## What it does on your computer

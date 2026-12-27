@@ -1,5 +1,5 @@
 ; GPO Race Reroll (AutoHotkey v2). Windows OCR via Lib\OCR.ahk.
-;   F5 - старт / стоп     F4 - показать / спрятать рамку     F8 - выход
+;   F5 - start / stop     F4 - show / hide the frame     F8 - quit
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 #Include Lib\OCR.ahk
@@ -20,34 +20,34 @@ global running := false, capturing := false, rolls := 0, stats := Map()
 win := Gui("+AlwaysOnTop", "GPO Race Reroll")
 win.BackColor := "121212"
 win.SetFont("s9 cWhite", "Segoe UI")
-win.AddText("w270 Center c888888", "— КНОПКИ —")
+win.AddText("w270 Center c888888", "— BUTTONS —")
 clickInfo := win.AddText("w270 Center", ClickText())
-win.AddButton("xm w133 h26", "Кнопка реролла").OnEvent("Click", (*) => StartCapture(true))
-win.AddButton("x+4 w133 h26", "+ Подтверждение").OnEvent("Click", (*) => StartCapture(false))
-win.AddText("xm y+12 w150", "Пауза после клика (мс):")
+win.AddButton("xm w133 h26", "Reroll button").OnEvent("Click", (*) => StartCapture(true))
+win.AddButton("x+4 w133 h26", "+ Extra click").OnEvent("Click", (*) => StartCapture(false))
+win.AddText("xm y+12 w150", "Delay after click (ms):")
 edDelay := win.AddEdit("x+5 w60 h20 Number Background1E1E1E cWhite", delay)
 edDelay.OnEvent("Change", SetDelay)
 SetDelay(*) {
     global delay := Integer(edDelay.Value || 0)
     Save()
 }
-win.AddText("xm y+14 w270 Center c888888", "— РАСЫ (галочка = ловить) —")
-lv := win.AddListView("xm r6 w270 Background1E1E1E cWhite +Checked -Multi -Hdr", ["Раса"])
+win.AddText("xm y+14 w270 Center c888888", "— RACES (ticked = stop on it) —")
+lv := win.AddListView("xm r6 w270 Background1E1E1E cWhite +Checked -Multi -Hdr", ["Race"])
 lv.OnEvent("ItemCheck", (*) => Save())
 for pair in StrSplit(IniRead(INI, "cfg", "races", "Lunarian:1|Dullahan:1"), "|")
     if (p := StrSplit(pair, ":")).Length = 2
         lv.Add(p[2] = "1" ? "Check" : "", p[1])
 edRace := win.AddEdit("xm w190 Background1E1E1E cWhite")
-win.AddButton("x+5 w75 h22 Default", "Добавить").OnEvent("Click", AddRace)
-win.AddButton("xm w270 h22", "Удалить выбранную").OnEvent("Click", DelRace)
+win.AddButton("x+5 w75 h22 Default", "Add").OnEvent("Click", AddRace)
+win.AddButton("xm w270 h22", "Remove selected").OnEvent("Click", DelRace)
 win.SetFont("s10 Bold")
-seenText := win.AddText("xm y+10 w270 Center", "ВИЖУ: ---")
-btnRun := win.AddButton("xm w270 h34", "СТАРТ (F5)")
+seenText := win.AddText("xm y+10 w270 Center", "RACE: ---")
+btnRun := win.AddButton("xm w270 h34", "START (F5)")
 btnRun.OnEvent("Click", (*) => Toggle())
 win.SetFont("s9 Norm")
-statusText := win.AddText("xm w270 r2 Center c888888", "Поставь рамку на надпись с расой")
+statusText := win.AddText("xm w270 r2 Center c888888", "Put the frame over the race text")
 win.SetFont("s8 c888888")
-win.AddText("xm w270 Center", "F4 рамка  |  F5 старт/стоп  |  F8 выход")
+win.AddText("xm w270 Center", "F4 frame  |  F5 start/stop  |  F8 quit")
 win.OnEvent("Close", (*) => ExitApp())
 win.Show("x" IniRead(INI, "win", "x", 20) " y" IniRead(INI, "win", "y", 60))
 
@@ -56,7 +56,7 @@ frame := Gui("+AlwaysOnTop -Caption +ToolWindow +Resize -DPIScale +E0x08000000",
 frame.BackColor := CLEAR
 frame.MarginX := frame.MarginY := 0
 frame.SetFont("s8 Bold c000000", "Segoe UI")
-handle := frame.AddText("x0 y0 w300 h" HANDLE_H " Center BackgroundFF9900", "↕ сюда надпись расы — тяни / растягивай")
+handle := frame.AddText("x0 y0 w300 h" HANDLE_H " Center BackgroundFF9900", "↕ race text goes here: drag / resize")
 handle.OnEvent("Click", (*) => PostMessage(0xA1, 2, , , frame))  ; drag by the handle
 frame.OnEvent("Size", (g, mm, w, h) => handle.Move(, , w))
 frame.Show("NoActivate x" IniRead(INI, "frame", "x", 400) " y" IniRead(INI, "frame", "y", 300)
@@ -85,7 +85,7 @@ F8:: ExitApp()
 
 StartCapture(reset) {
     global capturing := reset ? "reset" : "add"
-    clickInfo.Value := reset ? "КЛИКНИ ПО КНОПКЕ РЕРОЛЛА В ИГРЕ..." : "КЛИКНИ ПО КНОПКЕ ПОДТВЕРЖДЕНИЯ..."
+    clickInfo.Value := reset ? "CLICK THE REROLL BUTTON IN THE GAME..." : "CLICK THE EXTRA BUTTON IN THE GAME..."
 }
 
 ; Loop runs in a timer thread so the button / F5 stay responsive and can stop it.
@@ -100,12 +100,12 @@ Toggle() {
 RunLoop() {
     global running, rolls, stats
     if !clicks.Length
-        return Status("Сначала задай кнопку реролла", "FF5555")
+        return Status("Set the reroll button first", "FF5555")
     if !Targets().Length
-        return Status("Отметь галочкой хотя бы одну расу", "FF5555")
+        return Status("Tick at least one race", "FF5555")
     running := true, rolls := 0, stats := Map()
-    btnRun.Text := "СТОП (F5)"
-    Status("Работает...", "FFCC00")
+    btnRun.Text := "STOP (F5)"
+    Status("Running...", "FFCC00")
     Sleep 400
     while running {
         prev := ReadRace()
@@ -120,29 +120,29 @@ RunLoop() {
         rolls++
         stats[text] := stats.Get(text, 0) + 1
         race := Match(text, AllRaces())
-        seenText.Value := "РАСА: " (race = "" ? "???" : race) "   (OCR: " SubStr(text, 1, 18) ")"
+        seenText.Value := "RACE: " (race = "" ? "???" : race) "   (OCR: " SubStr(text, 1, 18) ")"
         FileAppend FormatTime(, "HH:mm:ss") "`t" rolls "`t" (race = "" ? "?" : race) "`t" text "`n", LOGFILE, "UTF-8"
         if race = "" {  ; never reroll what we couldn't identify: it might be the one you want
             running := false
-            btnRun.Text := "СТАРТ (F5)"
-            Status("НЕ УЗНАЛ расу — стоп на всякий случай. Глянь сам и жми Старт.", "FF5555")
+            btnRun.Text := "START (F5)"
+            Status("Can't read the race, stopped to be safe. Check it yourself, then press Start.", "FF5555")
             Loop 2
                 SoundBeep 600, 250
             return
         }
         if hit := Match(text, Targets()) {
             running := false
-            btnRun.Text := "СТАРТ (F5)"
-            Status("ВЫПАЛО: " hit "  (ролл #" rolls ")", "55FF55")
+            btnRun.Text := "START (F5)"
+            Status("GOT: " hit "  (roll #" rolls ")", "55FF55")
             Loop 3
                 SoundBeep 1200, 180
-            TrayTip "Выпало: " hit, "GPO Race Reroll"
+            TrayTip "Got: " hit, "GPO Race Reroll"
             return
         }
-        Status("Ролл #" rolls (text = prev && text != "" ? "  (текст не сменился — увеличь паузу?)" : ""), "FFCC00")
+        Status("Roll #" rolls (text = prev && text != "" ? "  (text did not change, raise the delay?)" : ""), "FFCC00")
     }
-    btnRun.Text := "СТАРТ (F5)"
-    Status("Остановлено на ролле #" rolls, "888888")
+    btnRun.Text := "START (F5)"
+    Status("Stopped at roll #" rolls, "888888")
 }
 
 ; The game spins bare race names ("Human", "Skypian") before settling on "You are a X";
@@ -193,7 +193,7 @@ AllRaces() {
 
 Preview() {
     if !running
-        seenText.Value := "РАСА: " ((r := Match(t := ReadRace(), AllRaces())) = "" ? "???" : r) "   (OCR: " SubStr(t, 1, 18) ")"
+        seenText.Value := "RACE: " ((r := Match(t := ReadRace(), AllRaces())) = "" ? "???" : r) "   (OCR: " SubStr(t, 1, 18) ")"
 }
 
 ReadRace() {
@@ -201,8 +201,13 @@ ReadRace() {
         frame.GetClientPos(&x, &y, &w, &h)
         if h - HANDLE_H < 10
             return ""
-        r := OCR.FromRect(x, y + HANDLE_H, w, h - HANDLE_H, {lang: "en-US", scale: 3, grayscale: 1})
-        return Trim(StrReplace(r.Text, "`n", " "))
+        for scale in [3, 2] {  ; a name misread at one size often reads fine at the other
+            r := OCR.FromRect(x, y + HANDLE_H, w, h - HANDLE_H, {lang: "en-US", scale: scale, grayscale: 1})
+            text := Trim(StrReplace(r.Text, "`n", " "))
+            if Match(text, AllRaces()) != ""
+                break
+        }
+        return text
     }
     return ""
 }
@@ -232,10 +237,10 @@ Status(msg, color) {
 
 ClickText() {
     if !clicks.Length
-        return "КНОПКА РЕРОЛЛА: НЕ ЗАДАНА"
+        return "REROLL BUTTON: NOT SET"
     s := ""
     for p in clicks
-        s .= (A_Index = 1 ? "Реролл: " : "  →  ") p[1] "," p[2]
+        s .= (A_Index = 1 ? "Reroll: " : "  →  ") p[1] "," p[2]
     return s
 }
 
